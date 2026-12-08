@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Formule opstellen</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rustig klasgereedschap voor het digibord, groot en leesbaar
+   IDEA: het bord van de docent: links de grafiek, rechts het stappenplan dat stap voor stap wordt ingevuld
+   PICTURE: groot rooster met één lijn; b en het trapje verschijnen pas bij hun stap
+   COLOUR: zelfde als de y = ax + b-pagina: a oranje, b blauw, lijn zwart / geel in donker
+   TYPE: Geist; wiskunde via MathJax (LaTeX)
+   LAYOUT: grafiek links groot, 4 stappen rechts met knoppen eronder; op telefoon gestapeld */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#121418);--panel:light-dark(#fff,#1b1e24);--ink:light-dark(#15171b,#eef0f3);--mute:light-dark(#5d6470,#9aa1ad);--grid:light-dark(#dfe3e8,#2a2f38);--axis:light-dark(#6f7682,#6b717c);--a:light-dark(#e2610a,#ff8a33);--b:light-dark(#1f7ae0,#4da3ff);--line:light-dark(#15171b,#ffe066);--at:color-mix(in srgb,var(--a) 13%,var(--panel));--bt:color-mix(in srgb,var(--b) 13%,var(--panel))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.45 Geist,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1500px;margin:0 auto;padding-block:clamp(12px,2vw,28px);padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
+mjx-container{margin:0!important}
+mjx-assistive-mml{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(1px,1px,1px,1px)!important}
+.c-a{color:var(--a)}.c-b{color:var(--b)}
+.nw{white-space:nowrap}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+h1{font-size:clamp(30px,3.6vw,48px);line-height:1.05;margin:0;letter-spacing:-.01em}
+h1 small{font-size:.5em;color:var(--mute);font-weight:500;margin-left:10px}
+.niv{display:flex;gap:6px;flex-wrap:wrap}
+.levrij{display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap;margin:-4px 0 14px}
+.levd{color:var(--mute);font-size:18px}
+#lev button{min-height:46px;font-size:18px;padding:0 14px}
+.wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border-radius:14px;padding:14px}
+.fig{position:relative;aspect-ratio:1/1;max-height:calc(100svh - 190px);margin:0 auto}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.lbl{position:absolute;pointer-events:none;font-weight:700;font-size:clamp(20px,2.3vw,34px);white-space:nowrap;padding:1px 7px;border-radius:7px;background:color-mix(in srgb,var(--panel) 88%,transparent)}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li[data-s="1"]{display:flex;align-items:center;gap:6px 20px;flex-wrap:wrap}
+li[data-s="1"] .ant{margin-top:0;min-height:0}
+li[data-s="1"] .ant p{margin:0}
+li{border-radius:12px;padding:10px 16px;background:var(--panel);border:2px solid transparent;transition:border-color .2s}
+li.nu{border-color:var(--ink)}
+li h2{margin:0;font-size:clamp(21px,2vw,30px);display:flex;gap:10px;align-items:baseline}
+li h2 .n{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--bg);font-size:.85em;flex:none}
+li.af h2 .n{background:var(--ink);color:var(--bg)}
+.ant{font-size:clamp(22px,min(2.4vw,3.8vh),38px);margin-top:6px;min-height:1.6em}
+.ant p{margin:4px 0}
+.ant .uitleg{color:var(--mute);font-size:.75em}
+.ant .groot{font-size:1.25em;font-weight:700}
+li[data-s="2"].af{background:var(--bt)}
+li[data-s="3"].af{background:var(--at)}
+li .dicht{color:var(--mute);font-size:20px;font-style:italic}
+.knop button{white-space:nowrap}
+.knop{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+button{font:inherit;font-size:19px;min-height:52px;min-width:48px;padding:0 16px;border-radius:10px;border:1px solid var(--grid);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--axis)}
+button:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+button.hoofd{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700;flex:1}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tip{color:var(--mute);font-size:16px;margin:10px 0 0}
+
+@media(min-width:861px){
+  main{height:100vh;height:100dvh;display:flex;flex-direction:column;padding-block:clamp(8px,1.6vh,24px)}
+  header,.levrij{flex:none}
+  .levrij{margin-bottom:clamp(6px,1.2vh,14px)}
+  .wrap{flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch}
+  .wrap>.card{display:flex;min-height:0;padding:clamp(6px,1vh,14px)}
+  .fig{flex:1 1 0;aspect-ratio:auto;max-height:none;min-height:0}
+  .wrap>div:last-child{display:flex;flex-direction:column;min-height:0}
+  .wrap>div:last-child{overflow:hidden}
+  ol{gap:clamp(5px,.9vh,8px)}
+  li{padding:clamp(5px,1vh,10px) 16px}
+  main{max-width:1800px}
+  li h2{font-size:clamp(18px,min(2vw,2.9vh),30px)}
+  .ant{font-size:calc(var(--k,1)*clamp(17px,min(2.4vw,3.6vh),40px));margin-top:2px}
+  .ant p{margin:clamp(1px,.4vh,4px) 0}
+  h1{font-size:clamp(26px,min(3.6vw,5vh),48px)}
+  header{margin-bottom:clamp(6px,1.2vh,14px)}
+  #lev button{min-height:clamp(36px,4.6vh,46px)}
+  .knop button{min-height:clamp(42px,5.4vh,52px)}
+  .knop{margin-bottom:clamp(6px,1vh,10px)}
+}
+@media(min-width:861px) and (max-height:820px){.tip{display:none}}
+</style>
+
+</head>
+<body>
+<main>
+<header>
+  <h1>Formule opstellen <small id="nr">grafiek 1</small></h1>
+</header>
+<div class="levrij"><div class="niv" id="lev" role="group" aria-label="Level"></div><span id="levd" class="levd"></span></div>
+<div class="wrap">
+  <div class="card"><div class="fig" id="fig"><svg id="s" role="img" aria-label="Grafiek van een rechte lijn"></svg></div></div>
+  <div>
+    <div class="knop">
+      <button id="terug" aria-label="Vorige stap">←</button>
+      <button id="verder" class="hoofd">Toon stap 1</button>
+      <button id="nieuw">Nieuwe grafiek</button>
+      <button id="toon" aria-pressed="true" title="Namen van de stappen tonen (toets S)">Stappen aan</button>
+    </div>
+    <ol id="st">
+      <li data-s="1"><h2><span class="n">1</span><span class="tt">Stel y = ax + b</span></h2><div class="ant"></div></li>
+      <li data-s="2"><h2><span class="n">2</span><span class="tt">b uit de grafiek halen</span></h2><div class="ant"></div></li>
+      <li data-s="3"><h2><span class="n">3</span><span class="tt">a uit de grafiek halen</span></h2><div class="ant"></div></li>
+      <li data-s="4"><h2><span class="n">4</span><span class="tt">Formule opstellen</span></h2><div class="ant"></div></li>
+    </ol>
+    <p class="tip">Toetsen: spatie of → volgende stap, ← terug, N nieuwe grafiek, S stappen tonen, 1 t/m 6 kies level. Bij stap 3: klik op een roosterpunt op de lijn voor een ander trapje.</p>
+  </div>
+</div>
+</main>
+<script>window.MathJax={options:{enableAssistiveMml:false},startup:{typeset:false,ready(){MathJax.startup.defaultReady();window.__mj=true;window.__teken&&window.__teken();}}};</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js" async></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const s=$('s'),fig=$('fig');
+const R=6;
+const LEVELS=[
+ {t:'Start',d:'a en b positief, a heel getal'},
+ {t:'Min erbij',d:'a of b negatief, ook a is 1 of min 1'},
+ {t:'Speciaal',d:'b is nul of a is nul'},
+ {t:'Breuk, teller 1',d:'a is een breuk met teller 1'},
+ {t:'Breuk',d:'a is een breuk met een andere teller, ook negatief'},
+ {t:'Alles',d:'alles door elkaar, soms een groter trapje'}
+];
+let toon=true,lev=0,stap=0,nr=1,L=null,vorige='';
+const m=t=>{if(!window.__mj)return t.replace(/\\d?frac\{(-?\d+)\}\{(\d+)\}/g,'$1/$2').replace(/\\text\{([^}]*)\}/g,'$1').replace(/\\,/g,' ').replace(/[{}\\]/g,'');try{return MathJax.tex2svg(t,{display:false}).outerHTML}catch(e){return t}};
+const ggd=(x,y)=>y?ggd(y,x%y):Math.abs(x);
+const fr=(p,q)=>{if(p===0)return '0';const g=p<0?'-':'';const P=Math.abs(p);return q===1?g+P:g+`\\dfrac{${P}}{${q}}`};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const pos=[1,2,3,4],posn=[-4,-3,-2,-1,1,2,3,4];
+function maak(l){
+  // p/q = a (vereenvoudigd), k = vergroting van het trapje
+  let p,q=1,b,k=1;
+  if(l===0){p=rnd([1,2,3]);b=rnd(pos);}
+  else if(l===1){p=rnd([-3,-2,-1,1,2,3]);b=rnd(posn);if(p>0&&b>0)(Math.random()<.5?p=-p:b=-b);}
+  else if(l===2){if(Math.random()<.5){p=0;b=rnd(posn);}else{p=rnd([-3,-2,-1,1,2,3]);b=0;}}
+  else if(l===3){q=rnd([2,3,4]);p=rnd([-1,1]);b=rnd([-3,-2,-1,0,1,2,3]);}
+  else if(l===4){const c=rnd([[2,3],[3,4],[2,5],[3,5],[4,5],[3,2],[4,3],[5,2]]);p=c[0]*rnd([-1,1]);q=c[1];b=rnd([-3,-2,-1,0,1,2,3]);}
+  else{const sub=rnd([0,1,1,2,3,4,4]);const o=maak(sub);if(o.q===1&&o.p!==0&&Math.random()<.4)o.k=2;return o;}
+  return {p,q,b,k};
+}
+function past(o){const h=o.q*o.k,v=o.p*o.k;return Math.abs(o.b)<=R-1&&Math.abs(o.b+v)<=R-1&&h<=R-1&&(o.p!==0||true)}
+function kies(){let o,n=0;do{o=maak(lev);n++;}while((!past(o)||`${o.p}/${o.q}/${o.b}`===vorige)&&n<200);vorige=`${o.p}/${o.q}/${o.b}`;return o;}
+const spanA=t=>`<span class="c-a">${m(t)}</span>`,spanB=t=>`<span class="c-b">${m(t)}</span>`;
+function formuleHTML(){
+  const {p,q,b}=L;
+  if(p===0)return `<span class="nw">${m('y=')} ${spanB(String(b))}</span>`;
+  const a=(q===1&&p===1)?'':(q===1&&p===-1)?'-':fr(p,q);
+  let h=`${m('y=')} ${a?spanA(a):''}${m('x')}`;
+  if(b!==0)h+=` ${m(b<0?'-':'+')} ${spanB(String(Math.abs(b)))}`;
+  return `<span class="nw">${h}</span>`;
+}
+const titels=[()=>`Stel <span class="nw">${m('y=ax+b')}</span>`,()=>`${spanB('b')}&nbsp;uit de grafiek halen`,()=>`${spanA('a')}&nbsp;uit de grafiek halen`,()=>'Formule opstellen'];
+function stappen(){
+  const {p,q,b,k}=L,T=tr(),H=T.H,V=T.V;
+  const rich=V>0?'omhoog':'omlaag';
+  let s3;
+  if(p===0){
+    s3=`<p>De lijn loopt horizontaal: <span class="nw">${m(String(H))} naar rechts</span>, <span class="nw c-a">${m('0')} omhoog</span></p><p class="groot c-a"><span class="nw">${m('a=0')}</span></p>`;
+  }else{
+    const vh=`\\dfrac{${V}}{${H}}`;const meer=(H===1||k>1||ggd(V,H)>1||V<0);const breuk=`${m('a=')} ${m('\\frac{\\text{verticaal}}{\\text{horizontaal}}')} ${m('=')} ${m(vh)}`;const breukGroot=`<span class="c-a">${m('a')}</span> ${m('=')} ${m('\\dfrac{\\text{verticaal}}{\\text{horizontaal}}')} ${m('=')} ${meer?m(vh)+` ${m('=')} `+spanA(fr(p,q)):spanA(vh)}`;
+    s3=`<p><span class="nw">${m(String(H))} naar rechts</span>, <span class="nw c-a">${m(String(Math.abs(V)))} ${rich}</span></p>`+
+       `<p>${breukGroot}</p>`;
+  }
+  let s4=`<p class="groot">${formuleHTML()}</p>`;
+  if(p===0) s4=`<p><span class="nw">${m('y=0x'+(b<0?'-':'+')+Math.abs(b))}</span> <span class="uitleg">${m('0x')} valt weg</span></p>`+s4;
+  else if(b===0) s4=`<p><span class="nw">${m('y='+((q===1&&Math.abs(p)===1)?(p<0?'-':''):fr(p,q))+'x+0')}</span> <span class="uitleg">${m('+0')} valt weg</span></p>`+s4;
+  else if(q===1&&p===1) s4=`<p><span class="nw">${m('y=1x'+(b<0?'-':'+')+Math.abs(b))}</span> <span class="uitleg">${m('1x')} schrijf je als ${m('x')}</span></p>`+s4;
+  else if(q===1&&p===-1) s4=`<p><span class="nw">${m('y=-1x'+(b<0?'-':'+')+Math.abs(b))}</span> <span class="uitleg">${m('-1x')} schrijf je als ${m('-x')}</span></p>`+s4;
+  const ant=[
+    `<p class="groot"><span class="nw">${m('y=')} ${spanA('a')}${m('x')} ${m('+')} ${spanB('b')}</span></p>`,
+    `<p>Snijpunt met de y-as: <span class="nw c-b">${m(`(0,\\,${b})`)}</span></p><p class="groot c-b"><span class="nw">${m('b='+b)}</span></p>`,
+    s3,s4];
+  [...document.querySelectorAll('#st li')].forEach((el,i)=>{
+    el.querySelector('.tt').innerHTML=toon?titels[i]():'';
+    el.classList.toggle('af',i<stap);el.classList.toggle('nu',i===stap-1);
+    el.querySelector('.ant').innerHTML=i<stap?ant[i]:'<span class="dicht">…</span>';
+  });
+  $('verder').textContent=stap<4?`Toon stap ${stap+1}`:'Volgende grafiek';
+  $('terug').disabled=stap===0;
+  $('nr').textContent=`level ${lev+1} · grafiek ${nr}`;
+}
+function teken(){
+  if(!L)return;
+  const W=s.clientWidth,Hh=s.clientHeight,u=Math.min(W,Hh)/(2*R+1.2),ox=W/2,oy=Hh/2;
+  const X=x=>ox+x*u,Y=y=>oy-y*u;
+  const {p,q,b,k}=L,a=p/q,T=tr(),x0=T.x0,H=T.H,V=T.V,y0=b+a*x0;
+  G={ox,oy,u};
+  let g=`<defs><clipPath id="cp"><rect x="${X(-R)}" y="${Y(R)}" width="${2*R*u}" height="${2*R*u}"/></clipPath>
+  <marker id="ma" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--a)"/></marker>
+  <marker id="mg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--axis)"/></marker></defs>`;
+  for(let i=-R;i<=R;i++)g+=`<line x1="${X(i)}" y1="${Y(R)}" x2="${X(i)}" y2="${Y(-R)}" stroke="var(--grid)"/><line x1="${X(-R)}" y1="${Y(i)}" x2="${X(R)}" y2="${Y(i)}" stroke="var(--grid)"/>`;
+  g+=`<line x1="${X(-R-.3)}" y1="${oy}" x2="${X(R+.3)}" y2="${oy}" stroke="var(--axis)" stroke-width="2"/><line x1="${ox}" y1="${Y(R+.3)}" x2="${ox}" y2="${Y(-R-.3)}" stroke="var(--axis)" stroke-width="2"/>`;
+  const fs=Math.max(15,Math.min(26,u*.46));
+  g+=`<text x="${X(R+.35)}" y="${oy+5}" fill="var(--mute)" font-size="${fs+3}" font-style="italic">x</text><text x="${ox}" y="${Y(R+.4)}" fill="var(--mute)" font-size="${fs+3}" font-style="italic" text-anchor="middle">y</text>`;
+  for(let i=-R;i<=R;i++){if(!i)continue;const t=String(i).replace('-','−');
+    g+=`<text x="${X(i)}" y="${oy+fs+3}" fill="var(--mute)" font-size="${fs}" text-anchor="middle">${t}</text><text x="${ox-6}" y="${Y(i)+fs/3}" fill="var(--mute)" font-size="${fs}" text-anchor="end">${t}</text>`;}
+  g+=`<text x="${ox-6}" y="${oy+fs+3}" fill="var(--mute)" font-size="${fs}" text-anchor="end">0</text>`;
+  if(stap>=2&&b!==0)g+=`<line x1="${ox}" y1="${Y(0)}" x2="${ox}" y2="${Y(b)}" stroke="var(--b)" stroke-width="8" stroke-linecap="round" opacity=".5"/>`;
+  const xl=-R-1,xr=R+1;
+  g+=`<line clip-path="url(#cp)" x1="${X(xl)}" y1="${Y(a*xl+b)}" x2="${X(xr)}" y2="${Y(a*xr+b)}" stroke="var(--line)" stroke-width="4.5" stroke-linecap="round"/>`;
+  const lbl=[],up=V>=0?1:-1;
+  if(stap>=3){
+    const sw=Math.max(3,u*.09);
+    g+=`<line x1="${X(x0)}" y1="${Y(y0)}" x2="${X(x0+H)-sw}" y2="${Y(y0)}" stroke="var(--axis)" stroke-width="${sw}" stroke-dasharray="${sw*2} ${sw*1.4}" marker-end="url(#mg)"/>`;
+    if(V!==0)g+=`<line x1="${X(x0+H)}" y1="${Y(y0)}" x2="${X(x0+H)}" y2="${Y(y0+V)+(V>0?sw:-sw)}" stroke="var(--a)" stroke-width="${sw+1}" marker-end="url(#ma)"/>`;
+    g+=`<circle cx="${X(x0+H)}" cy="${Y(y0+V)}" r="${u*.17}" fill="var(--a)" stroke="var(--panel)" stroke-width="3"/>`;
+    let ly=y0-up*.55;if(Math.abs(ly)<.45)ly=y0+up*.55;
+    lbl.push({x:X(x0+H/2),y:Y(ly),h:m(String(H)),c:'var(--mute)',t:'-50%,-50%'});
+    lbl.push(V!==0?{x:H>=4?X(x0+H)-u*.3:X(x0+H)+u*.3,y:Y(y0+V/2),h:m(String(V)),c:'var(--a)',t:H>=4?'-100%,-50%':'0,-50%'}
+                  :{x:X(x0+H)+u*.3,y:Y(y0)-u*.55,h:m('0'),c:'var(--a)',t:'0,-50%'});
+  }
+  if(stap>=2){
+    g+=`<circle cx="${X(0)}" cy="${Y(b)}" r="${u*.2}" fill="var(--b)" stroke="var(--panel)" stroke-width="3"/>`;
+    lbl.push({x:X(0)-u*.4,y:Y(b)-up*u*.5,h:m(`(0,\\,${b})`),c:'var(--b)',t:'-100%,-50%'});
+  }
+  s.innerHTML=g;
+  fig.querySelectorAll('.lbl').forEach(e=>e.remove());
+  lbl.forEach(l=>{const d=document.createElement('div');d.className='lbl';d.style.cssText=`left:${l.x}px;top:${l.y}px;color:${l.c};transform:translate(${l.t})`;d.innerHTML=l.h;fig.appendChild(d)});
+}
+function pas(){const c=document.querySelector('.wrap>div:last-child'),st=document.documentElement.style;let k=1;st.setProperty('--k',k);
+  if(innerWidth<861)return;while(c.scrollHeight>c.clientHeight+1&&k>.55){k-=.05;st.setProperty('--k',k.toFixed(2));}}
+function alles(){stappen();teken();pas();}
+window.__teken=alles;
+function verder(){if(stap<4){stap++;alles();}else nieuw();}
+function terug(){if(stap>0){stap--;alles();}}
+function tr(){const {p,q,b,k}=L;if(L.H)return {x0:L.x0,H:L.H,V:Math.round(p/q*L.H)};const H=p===0?1:q*k;return {x0:0,H,V:p*k};}
+let G=null;
+s.addEventListener('pointerdown',e=>{
+  if(stap<3||!G)return;const r=s.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
+  const x=Math.round((px-G.ox)/G.u),{p,q,b}=L,y=b+p*x/q;
+  if(Math.abs(x)>R||Math.abs(y)>R||Math.abs(y-Math.round(y))>1e-9)return;
+  if(Math.hypot(px-(G.ox+x*G.u),py-(G.oy-y*G.u))>G.u*.5)return;
+  if(x===0){delete L.H;delete L.x0;}else if(x>0){L.x0=0;L.H=x;}else{L.x0=x;L.H=-x;}
+  alles();
+});
+function nieuw(){L=kies();stap=0;nr++;alles();}
+function zetToon(v){toon=v;$('toon').setAttribute('aria-pressed',v);$('toon').textContent=v?'Stappen aan':'Stappen uit';alles();}
+$('toon').addEventListener('click',()=>zetToon(!toon));
+function zetLevel(i){lev=i;toon=i===0;$('toon').setAttribute('aria-pressed',toon);$('toon').textContent=toon?'Stappen aan':'Stappen uit';nr=0;document.querySelectorAll('#lev button').forEach((x,j)=>x.setAttribute('aria-pressed',j===i));$('levd').textContent=LEVELS[i].d;nieuw();}
+$('lev').innerHTML=LEVELS.map((l,i)=>`<button aria-pressed="${i===0}" title="${l.d}"><b>${i+1}</b> ${l.t}</button>`).join('');
+document.querySelectorAll('#lev button').forEach((bt,i)=>bt.addEventListener('click',()=>zetLevel(i)));
+$('verder').addEventListener('click',verder);$('terug').addEventListener('click',terug);$('nieuw').addEventListener('click',nieuw);
+document.addEventListener('keydown',e=>{
+  if(e.key===' '||e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();verder();}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();terug();}
+  else if(e.key==='n'||e.key==='N')nieuw();
+  else if(e.key==='s'||e.key==='S')zetToon(!toon);
+  else if(/^[1-6]$/.test(e.key))zetLevel(+e.key-1);
+});
+const ro=new ResizeObserver(()=>{teken();pas();});ro.observe(s);
+zetLevel(0);
+}
+</script>
+</body>
+</html>
