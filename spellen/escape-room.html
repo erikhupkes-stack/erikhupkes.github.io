@@ -959,6 +959,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
   }
   var UL_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", UL_SALT = "escape-room/lyceum-vos";
+  function herstelCheck(sid, r) {
+    return unlockCode(sid, "H" + r).slice(0, 2);
+  }
+  function herstelDecode(code) {
+    code = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    var mm = /^([A-Z2-9]{8})([1-5])([A-Z2-9]{2})$/.exec(code);
+    if (!mm || herstelCheck(mm[1], +mm[2]) !== mm[3]) return null;
+    return { sid: mm[1], r: +mm[2] };
+  }
   function unlockCode(sid, r) {
     var h = fnv32(UL_SALT + "|" + sid + "|" + r), s = "";
     for (var i = 0; i < 4; i++) s += UL_ABC.charAt(h >>> i * 5 & 31);
@@ -1046,15 +1055,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (S.phase === "end") return endScreen();
   }
   function startScreen() {
-    var sel = { g: null, k: null, m: 4 };
+    var sel = { g: null, k: null, m: 3, h: false, code: "" };
     function draw() {
-      $("screen").innerHTML = '<div class="panel"><div class="big-emoji">🔒🧪</div><h2>Escape room: ontsnap uit het wiskundelab</h2><p class="story">Jullie zijn opgesloten in het wiskundelab van het Lyceum. Vijf deuren staan tussen jullie en de vrijheid. Achter elke deur wacht een hoofdstuk: H1, H2, H3, een gang vol valkuilen en de bonusuitgang.</p><ul class="rules"><li>Iedereen heeft een eigen stoel en lost de opgave van die stoel op (op papier). Bij een groepje van 3 doen jullie stoel 4 samen.</li><li>Vul alle antwoorden in en klik op <b>Open de deur</b>. Klopt er één niet, dan kost dat een hartje en krijg je uitleg en een nieuwe som.</li><li>Is de deur open? Breng de laptop naar de docent. Na het scannen krijg je een ontgrendelcode voor de volgende kamer.</li><li>Snelheid is niet alles: jullie scoren met kamers, weinig fouten en weinig hints.</li></ul><div class="label">Kies jullie groepsnaam</div><div class="choices" id="cG">' + GROEPEN.map(function(g, i) {
+      $("screen").innerHTML = '<div class="panel"><div class="big-emoji">🔒🧪</div><h2>Escape room: ontsnap uit het wiskundelab</h2><p class="story">Jullie zijn opgesloten in het wiskundelab van het Lyceum. Vijf deuren staan tussen jullie en de vrijheid. Achter elke deur wacht een hoofdstuk: H1, H2, H3, een gang vol valkuilen en de bonusuitgang.</p><ul class="rules"><li>Iedereen heeft een eigen stoel en lost de opgave van die stoel op (op papier). Bij een groepje van 3 doen jullie stoel 4 samen; met z\'n tweeën maakt ieder 2 kaarten.</li><li>Vul alle antwoorden in en klik op <b>Open de deur</b>. Klopt er één niet, dan kost dat een hartje en krijg je uitleg en een nieuwe som.</li><li>Is de deur open? Breng de laptop naar de docent. Na het scannen krijg je een ontgrendelcode voor de volgende kamer.</li><li>Snelheid is niet alles: jullie scoren met kamers, weinig fouten en weinig hints.</li></ul><div class="label">Kies jullie groepsnaam</div><div class="choices" id="cG">' + GROEPEN.map(function(g, i) {
         return '<button class="choice" type="button" data-i="' + i + '" aria-pressed="' + (sel.g === i) + '"><span class="em">' + g[1] + "</span>" + g[0] + "</button>";
       }).join("") + '</div><div class="label">Klas</div><div class="choices" id="cK">' + KLASSEN.map(function(k) {
         return '<button class="choice" type="button" data-k="' + k + '" aria-pressed="' + (sel.k === k) + '">' + k + "</button>";
-      }).join("") + '</div><div class="label">Met hoeveel zijn jullie?</div><div class="choices" id="cM">' + [3, 4].map(function(n) {
+      }).join("") + '</div><div class="label">Met hoeveel zijn jullie?</div><div class="choices" id="cM">' + [2, 3, 4].map(function(n) {
         return '<button class="choice" type="button" data-m="' + n + '" aria-pressed="' + (sel.m === n) + '">' + n + " leerlingen</button>";
-      }).join("") + '</div><button class="btn big" id="btnStart" type="button"' + (sel.g === null || !sel.k ? " disabled" : "") + '>Start de escape room</button><p class="err" id="startErr"></p></div>';
+      }).join("") + "</div>" + (sel.h ? '<div class="label">Herstelcode van de docent</div><div class="unlock" style="margin:4px 0 14px"><input id="hIn" style="width:300px;font-size:1.5rem;letter-spacing:.12em" maxlength="16" autocomplete="off" spellcheck="false" placeholder="ABCD-EFGH-3XY" value="' + esc(sel.code) + '"></div>' : "") + '<button class="btn big" id="btnStart" type="button"' + (sel.g === null || !sel.k ? " disabled" : "") + ">" + (sel.h ? "Verder spelen" : "Start de escape room") + '</button> <button class="btn quiet" id="btnHerstel" type="button">' + (sel.h ? "Toch een nieuw spel" : "Verder na een technisch probleem") + '</button><p class="err" id="startErr"></p></div>';
       $("cG").onclick = function(e) {
         var b = e.target.closest("[data-i]");
         if (b) {
@@ -1076,9 +1085,25 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           draw();
         }
       };
+      $("btnHerstel").onclick = function() {
+        sel.h = !sel.h;
+        draw();
+      };
+      if ($("hIn")) $("hIn").oninput = function() {
+        sel.code = this.value;
+      };
       $("btnStart").onclick = function() {
-        var g = GROEPEN[sel.g];
-        S = { v: 1, sid: newSid(), n: g[0], em: g[1], k: sel.k, m: sel.m, r: 1, lives: LIVES, st: [], cards: [], t0: now() };
+        var g = GROEPEN[sel.g], sid = newSid(), r = 1;
+        if (sel.h) {
+          var hc = herstelDecode(sel.code);
+          if (!hc) {
+            $("startErr").textContent = "Deze herstelcode klopt niet. Vraag hem nog eens aan de docent.";
+            return;
+          }
+          sid = hc.sid;
+          r = hc.r;
+        }
+        S = { v: 1, sid, n: g[0], em: g[1], k: sel.k, m: sel.m, r, lives: LIVES, st: [], cards: [], t0: now() };
         setupRoom();
         render();
       };
@@ -1089,7 +1114,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var R = room();
     $("screen").innerHTML = '<div class="panel"><div class="big-emoji">' + R.em + "</div><h2>Kamer " + S.r + ": " + esc(R.n) + '</h2><p class="story">' + esc(R.story) + "</p><p><b>Wie doet wat?</b> " + S.cards.map(function(c, i) {
       return seatName(i) + ": " + esc(c.p.top);
-    }).join(" · ") + "</p>" + (S.r === 2 ? "<p><b>Let op:</b> stoel 1 tekent op ruitjespapier. Vraag het aan de docent als je het nog niet hebt.</p>" : "") + '<button class="btn big" id="btnGo" type="button">Naar binnen!</button></div>';
+    }).join(" · ") + "</p>" + (S.r === 2 ? "<p><b>Let op:</b> " + (S.m === 2 ? "speler 1" : "stoel 1") + " tekent op ruitjespapier. Vraag het aan de docent als je het nog niet hebt.</p>" : "") + '<button class="btn big" id="btnGo" type="button">Naar binnen!</button></div>';
     $("btnGo").onclick = function() {
       S.phase = "room";
       rs().t0 = now();
@@ -1098,6 +1123,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     };
   }
   function seatName(i) {
+    if (S.m === 2) return "Speler " + (i % 2 + 1);
     return S.m === 3 && i === 3 ? "Samen" : "Stoel " + (i + 1);
   }
   function cardHtml(c, i) {
@@ -1376,7 +1402,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     $("screen").innerHTML = '<div class="panel"><div class="big-emoji">🌅</div><h2>Ontsnapt! Alle vijf deuren zijn open.</h2><p class="story">Team ' + esc(S.n) + ' staat buiten in de zon. Wat een teamwerk!</p><div class="statrow"><div class="stat"><small>kamers</small>5</div><div class="stat"><small>fouten</small>' + f + '</div><div class="stat"><small>hints</small>' + h + "</div></div><p>Kijk op het bord hoe jullie ervoor staan.</p></div>";
   }
   render();
-  window.__esc = { make, unlockCode, GEN, check, S: function() {
+  window.__esc = { make, unlockCode, herstelCheck, GEN, check, S: function() {
     return S;
   }, VK };
   window.__hoekOK = true;
