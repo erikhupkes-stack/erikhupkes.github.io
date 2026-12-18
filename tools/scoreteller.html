@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Volleystars scoreteller</title>
+<meta name="claude:search" content="Een scoreteller voor scheidsrechters bij een mini-volleybaltoernooi: kies het veld en de twee dierenteams, en tik op de helft van een team om een punt te geven. Grote kleurvlakken met het dier, ongedaan maken, kanten wisselen en een lijstje gespeelde wedstrijden. Lijkt op een digitaal scorebord."> 
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8f2,#17120f);--ink:light-dark(#1d1712,#f6efe9);--mute:light-dark(#6f6259,#b9aaa0);--card:light-dark(#fff,#241b16);--line:light-dark(#eddccf,#3b2e26);--or:#f2651c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Fredoka,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,select{font:inherit;color:inherit}
+button{min-height:48px;padding:0 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:600;font-size:17px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #1f6fd1;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#setup{max-width:640px;margin:auto;padding:18px 16px 40px}
+#setup h1{font-size:34px;line-height:1.05;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 16px}
+h2{font-size:20px;margin:18px 0 8px}
+.fields{display:flex;gap:8px}
+.fields button{flex:1;font-size:22px}
+.fields button[aria-pressed=true],.pick button[aria-pressed=true]{border-color:var(--or);background:var(--or);color:#fff}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pick button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;font-size:13px;line-height:1.15;min-height:96px}
+.pick button svg{width:44px;height:44px;background:#fff;border-radius:50%}
+.pick button[disabled]{opacity:.3}
+.pick button[aria-pressed=true]{box-shadow:inset 0 0 0 4px #111,0 0 0 3px #fff inset}
+.pick button[aria-pressed=true]::after{content:"✓ gekozen";font-size:12px}
+.nextbar{display:flex;padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom));background:#111}
+.nextbar button{flex:1;background:var(--or);border-color:var(--or);color:#fff;font-size:16px;min-height:56px;line-height:1.2}
+#ov{position:fixed;inset:0;background:var(--bg);z-index:5;overflow:auto;padding:16px;padding-top:max(16px,env(safe-area-inset-top))}
+#ov .in{max-width:640px;margin:auto}
+#ov h2{display:flex;justify-content:space-between;align-items:center;margin-top:0}
+.live{border-color:var(--or)!important;border-width:3px!important}
+.go{width:100%;margin-top:20px;background:var(--or);border-color:var(--or);color:#fff;font-size:22px;min-height:60px}
+.hist{margin-top:22px}
+.rnd{display:block;width:100%;text-align:start;margin-top:10px;padding:10px 12px;min-height:72px}
+.rnd.next{border-color:var(--or);border-width:3px}
+.rnd .rt{display:block;font-size:14px;color:var(--mute)}
+.rnd .mt{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) auto;align-items:center;gap:6px;font-size:15px;line-height:1.15}.rnd .mt>span:nth-of-type(2){text-align:end}.rnd .mt b{text-align:center;white-space:nowrap}
+.rnd .mt svg{width:36px;height:36px;background:#fff;border-radius:50%;flex:none}
+.rnd .mt b{color:var(--or);font-size:20px}
+a.go{display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:14px;font-weight:600}
+.wa{background:#1fa855!important;border-color:#1fa855!important}
+.lnk{background:none;border:0;color:var(--mute);text-decoration:underline;margin-top:14px;width:100%}
+.hist div{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+</style>
+<section id="setup"></section>
+<style>
+#game{position:fixed;inset:0;display:none;flex-direction:column;background:#111}
+#game.on{display:flex}
+.bar{display:flex;gap:6px;padding:8px;padding-top:max(8px,env(safe-area-inset-top));background:#111;color:#fff;align-items:center}
+.bar b{flex:1;text-align:center;font-size:17px}
+.bar button{background:#2a2a2a;border-color:#444;color:#fff;min-height:44px;padding:0 12px;font-size:15px}
+.halves{flex:1;display:flex;flex-direction:column;gap:3px}
+@media (orientation:landscape){.halves{flex-direction:row}}
+.half{flex:1;border:0;border-radius:0;display:grid;grid-template-rows:auto 1fr auto;align-items:center;justify-items:center;padding:10px;position:relative;min-height:0}
+.half .nm{display:flex;align-items:center;gap:10px;font-size:clamp(20px,5vw,30px)}
+.half .nm svg{width:clamp(44px,10vw,64px);height:clamp(44px,10vw,64px);background:#fff;border-radius:50%;flex:none}
+.half .sc{font-size:clamp(90px,28vmin,220px);font-weight:700;line-height:1}
+.half .tip{font-size:15px;opacity:.8}
+.minus{position:absolute;right:10px;bottom:10px;min-width:64px;background:rgba(0,0,0,.25);border-color:transparent;color:inherit;font-size:22px}
+.flash{animation:fl .25s}
+@keyframes fl{from{filter:brightness(1.35)}to{filter:none}}
+</style>
+<section id="game" aria-live="polite">
+<div class="bar"><button id="back" aria-label="Klaar, terug naar overzicht">←</button><b id="title">Veld 1</b><button id="ovb">Uitslagen</button><button id="swap">⇄</button><button id="undo">↶</button></div>
+<div class="halves" id="halves"></div>
+<div class="nextbar" id="nextbar"></div>
+</section>
+<div id="ov" hidden></div>
+<script>
+{
+const ANIMALS=[{"name": "Rode Vossen", "color": "#e2412b", "svg": "<polygon points=\"34,22 84,62 40,104\" fill=\"#c9341f\"/><polygon points=\"166,22 116,62 160,104\" fill=\"#c9341f\"/> <polygon points=\"44,42 72,64 47,88\" fill=\"#3a1a12\"/><polygon points=\"156,42 128,64 153,88\" fill=\"#3a1a12\"/> <path d=\"M24 78 Q100 34 176 78 Q166 132 100 182 Q34 132 24 78Z\" fill=\"#e8582f\"/> <path d=\"M30 96 Q72 112 100 182 Q52 150 30 96Z\" fill=\"#fff6ee\"/><path d=\"M170 96 Q128 112 100 182 Q148 150 170 96Z\" fill=\"#fff6ee\"/> <circle cx=\"72\" cy=\"102\" r=\"13\" fill=\"#fff\"/><circle cx=\"72\" cy=\"103\" r=\"9\" fill=\"#1b1b1b\"/><circle cx=\"75\" cy=\"99\" r=\"3.0\" fill=\"#fff\"/><circle cx=\"128\" cy=\"102\" r=\"13\" fill=\"#fff\"/><circle cx=\"128\" cy=\"103\" r=\"9\" fill=\"#1b1b1b\"/><circle cx=\"131\" cy=\"99\" r=\"3.0\" fill=\"#fff\"/> <ellipse cx=\"100\" cy=\"170\" rx=\"11\" ry=\"8\" fill=\"#1b1b1b\"/>"}, {"name": "Blauwe Dolfijnen", "color": "#2f6fe0", "svg": "<path d=\"M96 64 Q104 26 132 30 Q116 48 120 70Z\" fill=\"#2a5fc4\"/> <path d=\"M44 128 Q22 102 8 104 Q24 118 30 130 Q14 150 14 164 Q30 146 50 138Z\" fill=\"#2a5fc4\"/> <path d=\"M36 132 Q56 70 130 66 Q168 64 186 98 Q192 110 178 114 L150 116 Q120 150 60 146 Q42 144 36 132Z\" fill=\"#3b82f0\"/> <path d=\"M60 140 Q110 142 150 116 L176 114 Q140 126 120 136 Q92 150 60 140Z\" fill=\"#cfe2ff\"/> <path d=\"M150 116 Q164 122 178 114\" stroke=\"#1b1b1b\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/> <path d=\"M96 120 Q104 104 116 112 Q104 116 100 132Z\" fill=\"#2a5fc4\"/> <circle cx=\"150\" cy=\"92\" r=\"11\" fill=\"#fff\"/><circle cx=\"150\" cy=\"93\" r=\"7\" fill=\"#1b1b1b\"/><circle cx=\"153\" cy=\"89\" r=\"2.3\" fill=\"#fff\"/>"}, {"name": "Groene Kikkers", "color": "#2a9d4b", "svg": "<circle cx=\"60\" cy=\"66\" r=\"32\" fill=\"#3cb85d\"/><circle cx=\"140\" cy=\"66\" r=\"32\" fill=\"#3cb85d\"/> <ellipse cx=\"100\" cy=\"122\" rx=\"86\" ry=\"58\" fill=\"#3cb85d\"/> <circle cx=\"60\" cy=\"64\" r=\"17\" fill=\"#fff\"/><circle cx=\"60\" cy=\"65\" r=\"13\" fill=\"#1b1b1b\"/><circle cx=\"63\" cy=\"61\" r=\"4.3\" fill=\"#fff\"/><circle cx=\"140\" cy=\"64\" r=\"17\" fill=\"#fff\"/><circle cx=\"140\" cy=\"65\" r=\"13\" fill=\"#1b1b1b\"/><circle cx=\"143\" cy=\"61\" r=\"4.3\" fill=\"#fff\"/> <path d=\"M48 126 Q100 168 152 126\" stroke=\"#1d5f2f\" stroke-width=\"7\" fill=\"none\" stroke-linecap=\"round\"/> <ellipse cx=\"40\" cy=\"122\" rx=\"12\" ry=\"8\" fill=\"#f59ab4\" opacity=\".8\"/><ellipse cx=\"160\" cy=\"122\" rx=\"12\" ry=\"8\" fill=\"#f59ab4\" opacity=\".8\"/> <circle cx=\"90\" cy=\"104\" r=\"3\" fill=\"#1d5f2f\"/><circle cx=\"110\" cy=\"104\" r=\"3\" fill=\"#1d5f2f\"/>"}, {"name": "Gele Leeuwen", "color": "#e0a800", "svg": "<circle cx=\"100\" cy=\"106\" r=\"70\" fill=\"#c9731b\"/><circle cx=\"164.0\" cy=\"106.0\" r=\"24\" fill=\"#c9731b\"/><circle cx=\"155.4\" cy=\"138.0\" r=\"24\" fill=\"#c9731b\"/><circle cx=\"132.0\" cy=\"161.4\" r=\"24\" fill=\"#c9731b\"/><circle cx=\"100.0\" cy=\"170.0\" r=\"24\" fill=\"#c9731b\"/><circle cx=\"68.0\" cy=\"161.4\" r=\"24\" fill=\"#c9731b\"/><circle cx=\"44.6\" cy=\"138.0\" r=\"24\" fill=\"#c9731b\"/><circle cx=\"36.0\" cy=\"106.0\" r=\"24\" fill=\"#c9731b\"/><circle cx=\"44.6\" cy=\"74.0\" r=\"24\" fill=\"#c9731b\"/><circle cx=\"68.0\" cy=\"50.6\" r=\"24\" fill=\"#c9731b\"/><circle cx=\"100.0\" cy=\"42.0\" r=\"24\" fill=\"#c9731b\"/><circle cx=\"132.0\" cy=\"50.6\" r=\"24\" fill=\"#c9731b\"/><circle cx=\"155.4\" cy=\"74.0\" r=\"24\" fill=\"#c9731b\"/> <circle cx=\"56\" cy=\"62\" r=\"16\" fill=\"#f3c24a\"/><circle cx=\"144\" cy=\"62\" r=\"16\" fill=\"#f3c24a\"/> <circle cx=\"100\" cy=\"110\" r=\"58\" fill=\"#f6cd5a\"/> <circle cx=\"76\" cy=\"98\" r=\"13\" fill=\"#fff\"/><circle cx=\"76\" cy=\"99\" r=\"9\" fill=\"#1b1b1b\"/><circle cx=\"79\" cy=\"95\" r=\"3.0\" fill=\"#fff\"/><circle cx=\"124\" cy=\"98\" r=\"13\" fill=\"#fff\"/><circle cx=\"124\" cy=\"99\" r=\"9\" fill=\"#1b1b1b\"/><circle cx=\"127\" cy=\"95\" r=\"3.0\" fill=\"#fff\"/> <ellipse cx=\"100\" cy=\"134\" rx=\"22\" ry=\"16\" fill=\"#fff1c9\"/> <path d=\"M90 124 L110 124 L100 136Z\" fill=\"#6b3a1a\"/> <path d=\"M100 136 L100 142 M100 142 Q92 150 86 144 M100 142 Q108 150 114 144\" stroke=\"#6b3a1a\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/>"}, {"name": "Zwarte Panda's", "color": "#222222", "svg": "<circle cx=\"50\" cy=\"52\" r=\"26\" fill=\"#1b1b1b\"/><circle cx=\"150\" cy=\"52\" r=\"26\" fill=\"#1b1b1b\"/> <ellipse cx=\"100\" cy=\"110\" rx=\"80\" ry=\"72\" fill=\"#ffffff\" stroke=\"#1b1b1b\" stroke-width=\"4\"/> <ellipse cx=\"70\" cy=\"104\" rx=\"20\" ry=\"27\" fill=\"#1b1b1b\" transform=\"rotate(30 70 104)\"/> <ellipse cx=\"130\" cy=\"104\" rx=\"20\" ry=\"27\" fill=\"#1b1b1b\" transform=\"rotate(-30 130 104)\"/> <circle cx=\"72\" cy=\"102\" r=\"8\" fill=\"#fff\"/><circle cx=\"73\" cy=\"103\" r=\"5\" fill=\"#1b1b1b\"/> <circle cx=\"128\" cy=\"102\" r=\"8\" fill=\"#fff\"/><circle cx=\"127\" cy=\"103\" r=\"5\" fill=\"#1b1b1b\"/> <ellipse cx=\"100\" cy=\"138\" rx=\"12\" ry=\"8\" fill=\"#1b1b1b\"/> <path d=\"M100 146 L100 152 M100 152 Q92 160 86 154 M100 152 Q108 160 114 154\" stroke=\"#1b1b1b\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/>"}, {"name": "Bruine Bevers", "color": "#8a5a36", "svg": "<circle cx=\"46\" cy=\"58\" r=\"18\" fill=\"#6e4426\"/><circle cx=\"154\" cy=\"58\" r=\"18\" fill=\"#6e4426\"/> <circle cx=\"46\" cy=\"58\" r=\"9\" fill=\"#d9a77c\"/><circle cx=\"154\" cy=\"58\" r=\"9\" fill=\"#d9a77c\"/> <ellipse cx=\"100\" cy=\"108\" rx=\"76\" ry=\"72\" fill=\"#94603a\"/> <circle cx=\"72\" cy=\"92\" r=\"13\" fill=\"#fff\"/><circle cx=\"72\" cy=\"93\" r=\"9\" fill=\"#1b1b1b\"/><circle cx=\"75\" cy=\"89\" r=\"3.0\" fill=\"#fff\"/><circle cx=\"128\" cy=\"92\" r=\"13\" fill=\"#fff\"/><circle cx=\"128\" cy=\"93\" r=\"9\" fill=\"#1b1b1b\"/><circle cx=\"131\" cy=\"89\" r=\"3.0\" fill=\"#fff\"/> <ellipse cx=\"100\" cy=\"134\" rx=\"40\" ry=\"28\" fill=\"#e0b48a\"/> <ellipse cx=\"100\" cy=\"120\" rx=\"14\" ry=\"10\" fill=\"#3a2414\"/> <rect x=\"87\" y=\"140\" width=\"12\" height=\"22\" rx=\"3\" fill=\"#fff\" stroke=\"#c9b8a6\" stroke-width=\"2\"/> <rect x=\"101\" y=\"140\" width=\"12\" height=\"22\" rx=\"3\" fill=\"#fff\" stroke=\"#c9b8a6\" stroke-width=\"2\"/>"}, {"name": "Paarse Uilen", "color": "#8a4fd8", "svg": "<polygon points=\"44,30 76,56 44,70\" fill=\"#6f3bb8\"/><polygon points=\"156,30 124,56 156,70\" fill=\"#6f3bb8\"/> <path d=\"M40 60 Q100 30 160 60 Q178 130 140 176 Q100 192 60 176 Q22 130 40 60Z\" fill=\"#9a62e6\"/> <path d=\"M66 132 Q100 118 134 132 Q138 170 100 180 Q62 170 66 132Z\" fill=\"#d9c4f7\"/> <path d=\"M78 146 q6 6 12 0 M98 146 q6 6 12 0 M88 160 q6 6 12 0 M108 160 q6 6 12 0\" stroke=\"#9a62e6\" stroke-width=\"3\" fill=\"none\"/> <circle cx=\"72\" cy=\"92\" r=\"26\" fill=\"#f3ecfd\"/><circle cx=\"128\" cy=\"92\" r=\"26\" fill=\"#f3ecfd\"/> <circle cx=\"72\" cy=\"94\" r=\"13\" fill=\"#1b1b1b\"/><circle cx=\"128\" cy=\"94\" r=\"13\" fill=\"#1b1b1b\"/> <circle cx=\"76\" cy=\"89\" r=\"4\" fill=\"#fff\"/><circle cx=\"132\" cy=\"89\" r=\"4\" fill=\"#fff\"/> <path d=\"M90 110 L110 110 L100 128Z\" fill=\"#f29b1d\"/>"}, {"name": "Oranje Tijgers", "color": "#ef6c12", "svg": "<circle cx=\"48\" cy=\"52\" r=\"20\" fill=\"#f07c1f\"/><circle cx=\"152\" cy=\"52\" r=\"20\" fill=\"#f07c1f\"/> <circle cx=\"48\" cy=\"52\" r=\"10\" fill=\"#fff3e6\"/><circle cx=\"152\" cy=\"52\" r=\"10\" fill=\"#fff3e6\"/> <circle cx=\"100\" cy=\"108\" r=\"76\" fill=\"#f5891f\"/> <path d=\"M100 34 L92 58 L100 62 L108 58Z M74 40 L80 66 L86 46Z M126 40 L120 66 L114 46Z\" fill=\"#2a1a10\"/> <path d=\"M26 100 L56 106 L28 114Z M24 128 L54 128 L30 140Z M174 100 L144 106 L172 114Z M176 128 L146 128 L170 140Z\" fill=\"#2a1a10\"/> <ellipse cx=\"100\" cy=\"142\" rx=\"42\" ry=\"30\" fill=\"#fff3e6\"/> <circle cx=\"72\" cy=\"100\" r=\"13\" fill=\"#fff\"/><circle cx=\"72\" cy=\"101\" r=\"9\" fill=\"#1b1b1b\"/><circle cx=\"75\" cy=\"97\" r=\"3.0\" fill=\"#fff\"/><circle cx=\"128\" cy=\"100\" r=\"13\" fill=\"#fff\"/><circle cx=\"128\" cy=\"101\" r=\"9\" fill=\"#1b1b1b\"/><circle cx=\"131\" cy=\"97\" r=\"3.0\" fill=\"#fff\"/> <path d=\"M90 128 L110 128 L100 140Z\" fill=\"#e5607a\"/> <path d=\"M100 140 L100 146 M100 146 Q92 154 86 148 M100 146 Q108 154 114 148\" stroke=\"#2a1a10\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/>"}, {"name": "Roze Flamingo's", "color": "#db4f95", "svg": "<path d=\"M96 186 L96 140 M110 186 L108 160 L96 150\" stroke=\"#c43c7f\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <ellipse cx=\"96\" cy=\"124\" rx=\"50\" ry=\"30\" fill=\"#f06fae\"/> <path d=\"M70 118 Q96 104 128 116 Q110 136 78 132Z\" fill=\"#e3559a\"/> <path d=\"M136 118 Q160 96 140 70 Q124 48 138 34\" stroke=\"#f06fae\" stroke-width=\"16\" fill=\"none\" stroke-linecap=\"round\"/> <circle cx=\"144\" cy=\"32\" r=\"18\" fill=\"#f06fae\"/> <path d=\"M156 24 Q184 26 182 56 Q174 44 158 40Z\" fill=\"#ffd6e8\" stroke=\"#c43c7f\" stroke-width=\"2\"/><path d=\"M176 40 Q184 44 182 56 Q176 48 170 45Z\" fill=\"#1b1b1b\"/> <circle cx=\"140\" cy=\"28\" r=\"9\" fill=\"#fff\"/><circle cx=\"140\" cy=\"29\" r=\"5\" fill=\"#1b1b1b\"/><circle cx=\"143\" cy=\"25\" r=\"1.7\" fill=\"#fff\"/>"}, {"name": "Turquoise Schildpadden", "color": "#119a9f", "svg": "<ellipse cx=\"44\" cy=\"150\" rx=\"16\" ry=\"12\" fill=\"#8fd18a\"/><ellipse cx=\"150\" cy=\"150\" rx=\"16\" ry=\"12\" fill=\"#8fd18a\"/> <circle cx=\"168\" cy=\"110\" r=\"26\" fill=\"#8fd18a\"/> <circle cx=\"174\" cy=\"104\" r=\"10\" fill=\"#fff\"/><circle cx=\"174\" cy=\"105\" r=\"6\" fill=\"#1b1b1b\"/><circle cx=\"177\" cy=\"101\" r=\"2.0\" fill=\"#fff\"/> <path d=\"M164 122 Q172 128 180 122\" stroke=\"#2c5e2a\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/> <path d=\"M22 140 Q24 60 100 56 Q170 60 172 140Z\" fill=\"#16b1b6\"/> <path d=\"M22 140 L172 140\" stroke=\"#0c7d81\" stroke-width=\"8\" stroke-linecap=\"round\"/> <polygon points=\"82,80 118,80 128,104 108,124 92,124 72,104\" fill=\"#0f9499\"/> <path d=\"M46 116 L66 104 M150 116 L130 104 M100 62 L100 80 M60 74 L80 86 M140 74 L120 86\" stroke=\"#0f9499\" stroke-width=\"6\" stroke-linecap=\"round\"/>"}, {"name": "Grijze Olifanten", "color": "#5f6773", "svg": "<ellipse cx=\"38\" cy=\"92\" rx=\"34\" ry=\"46\" fill=\"#8a929e\"/><ellipse cx=\"162\" cy=\"92\" rx=\"34\" ry=\"46\" fill=\"#8a929e\"/> <ellipse cx=\"38\" cy=\"92\" rx=\"20\" ry=\"30\" fill=\"#e6a3b4\"/><ellipse cx=\"162\" cy=\"92\" rx=\"20\" ry=\"30\" fill=\"#e6a3b4\"/> <circle cx=\"100\" cy=\"90\" r=\"58\" fill=\"#9aa3ae\"/> <path d=\"M84 120 Q84 170 112 182 Q128 186 126 172 Q106 166 116 120Z\" fill=\"#9aa3ae\"/> <path d=\"M90 140 L110 140 M90 156 L112 156\" stroke=\"#7e8794\" stroke-width=\"3\" stroke-linecap=\"round\"/> <path d=\"M76 128 Q66 146 58 148\" stroke=\"#fffdf5\" stroke-width=\"7\" fill=\"none\" stroke-linecap=\"round\"/> <path d=\"M124 128 Q134 146 142 148\" stroke=\"#fffdf5\" stroke-width=\"7\" fill=\"none\" stroke-linecap=\"round\"/> <circle cx=\"74\" cy=\"82\" r=\"12\" fill=\"#fff\"/><circle cx=\"74\" cy=\"83\" r=\"8\" fill=\"#1b1b1b\"/><circle cx=\"77\" cy=\"79\" r=\"2.7\" fill=\"#fff\"/><circle cx=\"126\" cy=\"82\" r=\"12\" fill=\"#fff\"/><circle cx=\"126\" cy=\"83\" r=\"8\" fill=\"#1b1b1b\"/><circle cx=\"129\" cy=\"79\" r=\"2.7\" fill=\"#fff\"/>"}, {"name": "Lichtgroene Krokodillen", "color": "#6aa212", "svg": "<circle cx=\"70\" cy=\"62\" r=\"22\" fill=\"#7cbb1e\"/><circle cx=\"130\" cy=\"62\" r=\"22\" fill=\"#7cbb1e\"/> <circle cx=\"70\" cy=\"60\" r=\"13\" fill=\"#fff\"/><circle cx=\"70\" cy=\"61\" r=\"9\" fill=\"#1b1b1b\"/><circle cx=\"73\" cy=\"57\" r=\"3.0\" fill=\"#fff\"/><circle cx=\"130\" cy=\"60\" r=\"13\" fill=\"#fff\"/><circle cx=\"130\" cy=\"61\" r=\"9\" fill=\"#1b1b1b\"/><circle cx=\"133\" cy=\"57\" r=\"3.0\" fill=\"#fff\"/> <path d=\"M30 92 Q100 66 170 92 L176 160 Q100 186 24 160Z\" fill=\"#7cbb1e\"/> <path d=\"M30 132 Q100 148 170 132\" stroke=\"#3f6b0c\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\"/> <path d=\"M48 136 l6 12 l6 -10 M72 140 l6 12 l6 -10 M116 141 l6 11 l6 -12 M140 138 l6 10 l6 -12\" fill=\"#fff\" stroke=\"#fff\" stroke-width=\"3\" stroke-linejoin=\"round\"/> <ellipse cx=\"84\" cy=\"104\" rx=\"5\" ry=\"7\" fill=\"#3f6b0c\"/><ellipse cx=\"116\" cy=\"104\" rx=\"5\" ry=\"7\" fill=\"#3f6b0c\"/> <circle cx=\"60\" cy=\"96\" r=\"4\" fill=\"#5e9612\"/><circle cx=\"140\" cy=\"96\" r=\"4\" fill=\"#5e9612\"/><circle cx=\"100\" cy=\"86\" r=\"4\" fill=\"#5e9612\"/>"}];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* plan uit de link: ?veld=1&w=0-1,4-5,_,2-3&start=10:00&m=7&c=2&ref=Naam */
+const Q=new URLSearchParams(location.search);
+const okI=i=>Number.isInteger(i)&&i>=0&&i<ANIMALS.length;
+let PLAN=null;
+if(Q.get('w')){
+  const rounds=Q.get('w').split(',').map(x=>{const p=x.split('-').map(Number);return p.length==2&&okI(p[0])&&okI(p[1])?p:null});
+  PLAN={allTeams:(Q.get('t')||'').split(',').map(Number).filter(okI),veld:Math.max(1,Math.min(9,+Q.get('veld')||1)),rounds,start:/^\d{1,2}:\d{2}$/.test(Q.get('start')||'')?Q.get('start'):'',m:+Q.get('m')||7,c:+(Q.get('c')??2),ref:(Q.get('ref')||'').slice(0,40)};
+}
+if(PLAN&&!PLAN.allTeams.length)PLAN.allTeams=PLAN.rounds.flat().filter(x=>x!=null);
+const K='volleystars-scoreteller-v2'+(PLAN?'-'+Q.get('veld')+'-'+Q.get('w'):'');
+let st={field:PLAN?PLAN.veld:1,a:0,b:1,sa:0,sb:0,flip:false,log:[],hist:[],live:false,r:null,res:{}};
+try{const s=JSON.parse(localStorage.getItem(K));if(s)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+const ic=i=>`<svg viewBox="0 0 200 200" aria-hidden="true">${ANIMALS[i].svg}</svg>`;
+const lum=c=>{const n=parseInt(c.slice(1),16);return(.3*(n>>16)+.59*(n>>8&255)+.11*(n&255))/255};
+const fg=c=>lum(c)>.55?'#111':'#fff';
+const tm=min=>{if(!PLAN||!PLAN.start)return'';const[h,m]=PLAN.start.split(':').map(Number),t=h*60+m+min;return String((t/60|0)%24).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
+const rTime=r=>tm(r*(PLAN.m+PLAN.c));
+const nextR=()=>PLAN.rounds.findIndex((p,i)=>p&&!st.res[i]);
+
+function shareText(){
+  const L=[`Volleystars uitslagen veld ${st.field}${PLAN&&PLAN.ref?' ('+PLAN.ref+')':''}`];
+  if(PLAN)PLAN.rounds.forEach((p,i)=>{const live=st.live&&st.r===i&&(st.sa||st.sb),r=live?[st.sa,st.sb]:st.res[i];if(p&&r)L.push(`R${i+1} V${st.field}: ${ANIMALS[p[0]].name} ${r[0]}-${r[1]} ${ANIMALS[p[1]].name}${live?' (bezig)':''}`)});
+  else st.hist.forEach(h=>L.push(`V${h.f} ${h.t}: ${ANIMALS[h.a].name} ${h.sa}-${h.sb} ${ANIMALS[h.b].name}`));
+  return L.join('\n');
+}
+function setup(){
+  const send=(PLAN?Object.keys(st.res).length:st.hist.length)?`<a class="go wa" href="https://wa.me/?text=${encodeURIComponent(shareText())}" target="_blank" rel="noopener">Uitslagen sturen via WhatsApp</a>`:'';
+  if(PLAN&&!st.manual){
+    const n=nextR();
+    $('setup').innerHTML=`<h1>Veld ${PLAN.veld}</h1><p class="sub">Scoreteller Volleystars${PLAN.ref?' · '+esc(PLAN.ref):''}</p>
+${PLAN.rounds.map((p,i)=>`<button class="rnd ${i===n?'next':''}" ${p?`data-r="${i}"`:'disabled'}>
+<span class="rt">Ronde ${i+1}${PLAN.start?' · '+rTime(i):''}</span>
+${p?`<span class="mt">${ic(p[0])}<span>${esc(ANIMALS[p[0]].name)}</span><b>${st.res[i]?st.res[i][0]+' – '+st.res[i][1]:'tegen'}</b><span>${esc(ANIMALS[p[1]].name)}</span>${ic(p[1])}</span>`:'<span class="mt">geen wedstrijd op dit veld</span>'}</button>`).join('')}
+${send}<button class="lnk" id="manual">Andere wedstrijd tellen</button>`;
+    return;
+  }
+  const list=PLAN?[...new Set(PLAN.allTeams)]:ANIMALS.map((_,i)=>i);
+  const pk=(side,other)=>list.map(i=>{const a=ANIMALS[i];return `<button data-${side}="${i}" aria-pressed="${st[side]==i}" ${i==st[other]?'disabled':''} style="background:${a.color};color:${fg(a.color)}">${ic(i)}${a.name.replace(' ','<br>')}</button>`}).join('');
+  $('setup').innerHTML=`<h1>Scoreteller</h1><p class="sub">Volleystars · voor de scheidsrechter</p>
+<h2>Op welk veld sta je?</h2><div class="fields">${[1,2,3].map(f=>`<button data-f="${f}" aria-pressed="${st.field==f}">${f}</button>`).join('')}</div>
+<h2>Team 1</h2><div class="pick">${pk('a','b')}</div><h2>Team 2</h2><div class="pick">${pk('b','a')}</div>
+<button class="go" id="start">Start wedstrijd</button>${send}
+${PLAN?'<button class="lnk" id="plan">← Terug naar mijn rondes</button>':''}
+${st.hist.length?`<div class="hist"><h2>Gespeeld</h2>${st.hist.slice().reverse().map(h=>`<div><span>Veld ${h.f} · ${h.t}</span><span>${esc(ANIMALS[h.a].name)} <b>${h.sa} – ${h.sb}</b> ${esc(ANIMALS[h.b].name)}</span></div>`).join('')}<button id="clr" style="margin-top:10px">Lijst wissen</button></div>`:''}`;
+}
+function game(){
+  $('title').textContent='Veld '+st.field+(st.r!=null?' · ronde '+(st.r+1):'');
+  const side=k=>{const i=st[k],c=ANIMALS[i].color,s=st['s'+k];
+    return `<button class="half" data-p="${k}" style="background:${c};color:${fg(c)}" aria-label="Punt voor ${esc(ANIMALS[i].name)}, nu ${s}">
+<span class="nm">${ic(i)}${esc(ANIMALS[i].name)}</span><span class="sc" id="s${k}">${s}</span><span class="tip">tik = punt</span>
+<span class="minus" data-m="${k}" role="button" aria-label="Punt eraf">−1</span></button>`};
+  $('halves').innerHTML=st.flip?side('b')+side('a'):side('a')+side('b');
+  let nb='<button id="back2">Wedstrijd klaar</button>';
+  if(PLAN&&st.r!=null){const n=nextAfter(st.r);
+    nb=n>=0?`<button id="next">Volgende ronde ▶<br><small>R${n+1}: ${esc(ANIMALS[PLAN.rounds[n][0]].name.split(' ')[1])} – ${esc(ANIMALS[PLAN.rounds[n][1]].name.split(' ')[1])}</small></button>`:'<button id="back2">Laatste ronde klaar</button>'}
+  $('nextbar').innerHTML=nb;
+}
+const nextAfter=r=>PLAN.rounds.findIndex((p,i)=>i>r&&p);
+function finish(){
+  if(st.r!=null){if(st.sa||st.sb)st.res[st.r]=[st.sa,st.sb]}
+  else if(st.sa||st.sb){const d=new Date();st.hist.push({f:st.field,a:st.a,b:st.b,sa:st.sa,sb:st.sb,t:String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')})}
+}
+function overview(){
+  const row=(lbl,a,b,sc,live)=>`<div class="rnd ${live?'live':''}" style="cursor:default"><span class="rt">${lbl}${live?' · <b>bezig</b>':''}</span><span class="mt">${ic(a)}<span>${esc(ANIMALS[a].name)}</span><b>${sc}</b><span>${esc(ANIMALS[b].name)}</span>${ic(b)}</span></div>`;
+  let body='';
+  if(PLAN)body=PLAN.rounds.map((p,i)=>{if(!p)return '';const live=st.live&&st.r===i,r=live?[st.sa,st.sb]:st.res[i];return row(`Ronde ${i+1}${PLAN.start?' · '+rTime(i):''}`,p[0],p[1],r?r[0]+' – '+r[1]:'nog niet',live)}).join('');
+  body+=st.hist.map(x=>row(`Veld ${x.f} · ${x.t}`,x.a,x.b,x.sa+' – '+x.sb,false)).join('');
+  if(st.live&&st.r==null)body+=row('Nu',st.a,st.b,st.sa+' – '+st.sb,true);
+  $('ov').innerHTML=`<div class="in"><h2>Uitslagen veld ${st.field}<button id="ovc">Sluiten</button></h2>${body||'<p class="sub">Nog geen uitslagen.</p>'}
+<a class="go wa" href="https://wa.me/?text=${encodeURIComponent(shareText())}" target="_blank" rel="noopener">Uitslagen sturen via WhatsApp</a></div>`;
+  $('ov').hidden=false;
+}
+function show(on){st.live=on;$('game').classList.toggle('on',on);$('setup').style.display=on?'none':'block';on?game():setup();save();
+  if(on){try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}}}
+function begin(a,b,r){st.a=a;st.b=b;st.r=r;const prev=r!=null&&st.res[r];st.sa=prev?prev[0]:0;st.sb=prev?prev[1]:0;st.log=[];st.flip=false;show(true)}
+function point(k,d){
+  if(d<0&&st['s'+k]===0)return;
+  st['s'+k]+=d;st.log.push([k,d]);save();
+  const el=$('s'+k);el.textContent=st['s'+k];const h=el.parentElement;h.classList.remove('flash');void h.offsetWidth;h.classList.add('flash');
+  try{navigator.vibrate?.(30)}catch(e){}
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-m],[data-p],[data-r],[data-f],[data-a],[data-b],button');if(!t)return;
+  if(t.dataset.m){e.stopPropagation();point(t.dataset.m,-1);return}
+  if(t.dataset.p){point(t.dataset.p,1);return}
+  if(t.dataset.r!==undefined){const r=+t.dataset.r,p=PLAN.rounds[r];begin(p[0],p[1],r);return}
+  if(t.dataset.f){st.field=+t.dataset.f;setup();save();return}
+  if(t.dataset.a!==undefined){st.a=+t.dataset.a;setup();save();return}
+  if(t.dataset.b!==undefined){st.b=+t.dataset.b;setup();save();return}
+  if(t.id==='manual'){st.manual=true;setup();save();return}
+  if(t.id==='plan'){st.manual=false;setup();save();return}
+  if(t.id==='start'){begin(st.a,st.b,null);return}
+  if(t.id==='swap'){st.flip=!st.flip;game();save();return}
+  if(t.id==='undo'){const l=st.log.pop();if(l){st['s'+l[0]]-=l[1];game();save()}return}
+  if(t.id==='back'||t.id==='back2'){finish();st.r=null;show(false);scrollTo(0,0);return}
+  if(t.id==='next'){const n=nextAfter(st.r);finish();const p=PLAN.rounds[n];begin(p[0],p[1],n);return}
+  if(t.id==='ovb'){overview();return}
+  if(t.id==='ovc'){$('ov').hidden=true;return}
+  if(t.id==='clr'){if(t.dataset.arm){st.hist=[];setup();save()}else{t.dataset.arm=1;t.textContent='Zeker? Tik nog een keer'}return}
+});
+show(st.live);
+}
+</script>
+</body>
+</html>
