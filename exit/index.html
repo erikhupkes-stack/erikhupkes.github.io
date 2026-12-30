@@ -497,7 +497,10 @@ var EXIT = /* @__PURE__ */ function() {
     $("topSub").textContent = T ? T.x + " · " + T.titel : "Wiskunde · aan het eind van de les";
     $("topWho").hidden = !S.ln;
     $("topWho").textContent = S.ln ? "Nr. " + S.ln : "";
-    $("foot").innerHTML = S.ln ? '<button type="button" id="other">Ik ben iemand anders</button>' : "";
+    $("foot").innerHTML = (T ? '<button type="button" id="newCode">Andere code van het bord</button> ' : "") + (S.ln ? '<button type="button" id="other">Ik ben iemand anders</button>' : "");
+    if ($("newCode")) $("newCode").onclick = function() {
+      askCode("Code van het bord");
+    };
     if ($("other")) $("other").onclick = function() {
       S.ln = "";
       persist();
@@ -542,6 +545,12 @@ var EXIT = /* @__PURE__ */ function() {
       return askNumber();
     }
     $("screen").innerHTML = '<div class="panel"><p>Even kijken welk exit-ticket openstaat…</p></div>';
+    var vers = S.last && S.last.at > Date.now() - 40 * 60 * 1e3 ? EXIT.readCode(S.last.code) : null;
+    if (vers) {
+      T = vers;
+      bron = "bord";
+      return askNumber();
+    }
     fetchActief(function(a) {
       var info = a && a.code ? EXIT.readCode(a.code) : null;
       if (info && a.tot && new Date(a.tot).getTime() < Date.now()) info = null;
