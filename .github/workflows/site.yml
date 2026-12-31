@@ -1,0 +1,42 @@
+# Eigen bouwstap voor oefenarena.nl, omdat de standaardbouw van GitHub Pages vastliep (30 dec 2026).
+# Werkt pas als bij Settings -> Pages -> Source "GitHub Actions" staat.
+name: Site publiceren
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  # Draait ook bij een pull request: zo zie je of GitHub een machine geeft, zonder iets te publiceren.
+  controle:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: test -f index.html && test -f exit/index.html && test -f exit/actief.json
+
+  publiceren:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: oefenarena-site
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.publiceer.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+      - uses: actions/deploy-pages@v5
+        id: publiceer
